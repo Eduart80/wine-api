@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const inventoryRouter = require("./router/inventory");
 
@@ -5,6 +6,8 @@ const inventoryRouter = require("./router/inventory");
 const app = express();
 
 app.use(express.json());
+// The wine page (public/index.html) is served at /
+app.use(express.static(path.join(__dirname, "public")));
 app.use("/inventory", inventoryRouter);
 
 app.use((req, res) => {

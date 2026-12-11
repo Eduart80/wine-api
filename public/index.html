@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wine Inventory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Wine Inventory</h1>
+    <p id="count">Loading…</p>
+  </header>
+
+  <main>
+    <section id="wines" class="grid" aria-live="polite"></section>
+
+    <section class="panel">
+      <h2>Add a wine</h2>
+      <form id="add-form">
+        <label>Name* <input name="name" required maxlength="100"></label>
+        <label>Vintage year* <input name="date" type="number" required min="1800"></label>
+        <label>Color*
+          <select name="color" required>
+            <option>Red</option><option>White</option><option>Rose</option>
+            <option>Sparkling</option><option>Dessert</option><option>Orange</option>
+          </select>
+        </label>
+        <label>Alcohol % <input name="alcohol" type="number" step="0.1" min="0" max="100"></label>
+        <label>Volume (oz) <input name="volume" type="number" step="0.1" min="0"></label>
+        <label>Price ($) <input name="price" type="number" step="0.01" min="0"></label>
+        <label>Grape <input name="grape" maxlength="100"></label>
+        <label>Origin <input name="origin" maxlength="100"></label>
+        <label>Address <input name="address" maxlength="200"></label>
+        <label>Image link <input name="image" type="url" placeholder="https://…"></label>
+        <label class="wide">Information <textarea name="information" rows="2" maxlength="1000"></textarea></label>
+        <label class="wide">Health warning <input name="healthWarning" maxlength="500"></label>
+        <button type="submit">Add wine</button>
+        <p id="form-msg" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <template id="card">
+    <article class="card">
+      <img alt="">
+      <div class="body">
+        <h3 class="name"></h3>
+        <p class="meta"></p>
+        <p class="price"></p>
+        <dl></dl>
+        <button class="delete" type="button">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

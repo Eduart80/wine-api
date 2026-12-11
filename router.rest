@@ -4,15 +4,21 @@ GET http://localhost:3000/inventory
 ### Get one wine
 GET http://localhost:3000/inventory/60ff8fb530aca20da48ed61e
 
-### Add a wine (wine: red, white, rose, sparkling, dessert, fortified)
+### Add a wine (color: red, white, rose, sparkling, dessert, orange)
 POST http://localhost:3000/inventory
 Content-Type: application/json
 
 {
   "name": "Amato",
-  "wine": "red",
-  "year": 2011,
-  "origin": "Tirane"
+  "date": 2011,
+  "color": "Red",
+  "alcohol": 13.5,
+  "volume": 25.4,
+  "price": 18.99,
+  "grape": "Kallmet",
+  "origin": "Albania",
+  "address": "Tirane",
+  "image": "https://example.com/amato.jpg"
 }
 
 ### Update a wine (send only the fields to change)
@@ -20,7 +26,7 @@ PATCH http://localhost:3000/inventory/60ff9c42375d983e783b3a3b
 Content-Type: application/json
 
 {
-  "year": 2015
+  "price": 21.5
 }
 
 ### Delete a wine

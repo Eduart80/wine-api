@@ -4,14 +4,18 @@ const Inventory = require("../model/inventoryModel");
 
 const router = express.Router();
 
-// Only these fields can be set from a request; anything else in the body is ignored.
+// Friendly names the API also accepts, mapped to the stored field names.
+const ALIASES = { grape: "greap", origin: "origine" };
+
+// Only wine fields can be set from a request; anything else in the body is ignored.
 function pickFields(body = {}) {
   const fields = {};
-  for (const key of ["name", "wine", "year"]) {
+  for (const key of Inventory.FIELDS) {
     if (body[key] !== undefined) fields[key] = body[key];
   }
-  const origin = body.origin !== undefined ? body.origin : body.origine;
-  if (origin !== undefined) fields.origine = origin;
+  for (const [alias, key] of Object.entries(ALIASES)) {
+    if (body[alias] !== undefined) fields[key] = body[alias];
+  }
   return fields;
 }
 
@@ -24,7 +28,7 @@ function validationMessage(err) {
   return null;
 }
 
-// Loads the item for /:id routes, or answers 400/404 itself.
+// Loads the wine for /:id routes, or answers 400/404 itself.
 async function loadItem(req, res, next) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ message: "Invalid id" });
@@ -37,9 +41,9 @@ async function loadItem(req, res, next) {
   next();
 }
 
-// GET all
+// GET all, newest first
 router.get("/", async (req, res) => {
-  const items = await Inventory.find().sort({ inventoryDate: -1 });
+  const items = await Inventory.find().sort({ created_Date: -1 });
   res.json(items);
 });
 
@@ -60,16 +64,16 @@ router.post("/", async (req, res) => {
   }
 });
 
-// PATCH by id
+// PATCH by id: only the fields sent are changed
 router.patch("/:id", loadItem, async (req, res) => {
   const fields = pickFields(req.body);
   if (Object.keys(fields).length === 0) {
-    return res.status(400).json({ message: "Nothing to update: send name, wine, year or origin" });
+    return res.status(400).json({ message: "Nothing to update: send at least one wine field" });
   }
   const item = res.locals.item;
   item.set(fields);
   try {
-    res.json(await item.save());
+    res.json(await item.save({ validateModifiedOnly: true }));
   } catch (err) {
     const message = validationMessage(err);
     if (message) return res.status(400).json({ message });

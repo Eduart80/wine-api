@@ -1,6 +1,8 @@
 # Wine API
 
-RESTful API for managing a wine inventory, built with Node.js, Express 5, MongoDB and Mongoose.
+RESTful API and web page for managing a wine inventory, built with Node.js, Express 5, MongoDB and Mongoose.
+
+Open http://localhost:3000/ for the wine page: browse wines, add one, delete one.
 
 ## Features
 - CRUD for the wine inventory (GET, POST, PATCH, DELETE)
@@ -21,7 +23,7 @@ RESTful API for managing a wine inventory, built with Node.js, Express 5, MongoD
    ```
 2. Create a `.env` file:
    ```env
-   DATABASE_URL=mongodb://localhost:27017/wine-inventory
+   DATABASE_URL=mongodb://localhost:27017/wine2
    PORT=3000
    ```
 3. Start the server:
@@ -45,10 +47,16 @@ Errors always come back as JSON: `{ "message": "..." }`.
 | Field | Type | Rules |
 |---|---|---|
 | `name` | string | required, max 100 characters |
-| `wine` | string | required, one of `red`, `white`, `rose`, `sparkling`, `dessert`, `fortified` (case does not matter) |
-| `year` | number | required, whole number from 1800 to the current year |
-| `origin` | string | required, max 100 characters (the old name `origine` is still accepted) |
-| `inventoryDate` | date | set automatically when the wine is added |
+| `date` | number | required, vintage year from 1800 to this year |
+| `color` | string | required, one of red, white, rose, sparkling, dessert, orange (case does not matter) |
+| `alcohol` | number | percent, 0 to 100 |
+| `volume` | number | ounces |
+| `price` | number | dollars, 0 or more |
+| `image` | string | http(s) link to a bottle picture |
+| `grape` | string | stored as `greap`; both names are accepted |
+| `origin` | string | stored as `origine`; both names are accepted |
+| `address`, `information`, `healthWarning` | string | free text |
+| `created_Date` | date | set automatically |
 
 Fields not in this list are ignored. Example requests are in `router.rest` (VS Code REST Client).
 
@@ -59,6 +67,6 @@ npm run test:report  # also build an HTML report in mochawesome-report/
 ```
 
 ## Future improvements
-- Price, bottle quantity and bottle size (ml)
-- Images
-- Search, filters (`?wine=red&year=2010`) and paging
+- Bottle quantity in stock
+- Edit a wine from the page
+- Search, filters (`?color=red&date=2019`) and paging
