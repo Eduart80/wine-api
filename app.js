@@ -1,24 +1,23 @@
-require("dotenv").config();
 const express = require("express");
-const mongoose = require("mongoose");
-const PORT = process.env.PORT || 3000
+const inventoryRouter = require("./router/inventory");
 
-
+// The app is built here and started in server.js, so tests can use it without opening a port.
 const app = express();
-mongoose.connect(process.env.DATABASE_URL, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-});
-const db = mongoose.connection;
-db.on("error", (err) => console.error(err));
-db.once("open", () => console.log("Databese conected"));
 
 app.use(express.json());
-const wineRouter = require("./router/inventory");
-app.use("/inventory", wineRouter);
+app.use("/inventory", inventoryRouter);
 
-
-
-app.listen(PORT, () => {
-  console.log(`Server started on http://localhost:${PORT}`);
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found" });
 });
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Body is not valid JSON" });
+  }
+  console.error(err);
+  res.status(500).json({ message: "Server error" });
+});
+
+module.exports = app;

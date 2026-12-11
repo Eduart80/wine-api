@@ -1,31 +1,27 @@
+### List all wines
 GET http://localhost:3000/inventory
 
-################################
-
+### Get one wine
 GET http://localhost:3000/inventory/60ff8fb530aca20da48ed61e
 
-###
-
-POST http://localhost:3000/inventory/
+### Add a wine (wine: red, white, rose, sparkling, dessert, fortified)
+POST http://localhost:3000/inventory
 Content-Type: application/json
 
 {
-    "name" : "Amato",
-    "wine":"RED",
-    "year" : 2011,
-    "origine": "Tirane"
+  "name": "Amato",
+  "wine": "red",
+  "year": 2011,
+  "origin": "Tirane"
 }
 
-#######
-DELETE http://localhost:3000/inventory/60ff9c42375d983e783b3a3b
-
-#######
-
+### Update a wine (send only the fields to change)
 PATCH http://localhost:3000/inventory/60ff9c42375d983e783b3a3b
 Content-Type: application/json
 
 {
-    "year" : 1234
+  "year": 2015
 }
 
-##########
+### Delete a wine
+DELETE http://localhost:3000/inventory/60ff9c42375d983e783b3a3b

@@ -1,85 +1,86 @@
 const express = require("express");
+const mongoose = require("mongoose");
+const Inventory = require("../model/inventoryModel");
+
 const router = express.Router();
-const InventorySchema = require("../model/inventoryModel");
 
+// Only these fields can be set from a request; anything else in the body is ignored.
+function pickFields(body = {}) {
+  const fields = {};
+  for (const key of ["name", "wine", "year"]) {
+    if (body[key] !== undefined) fields[key] = body[key];
+  }
+  const origin = body.origin !== undefined ? body.origin : body.origine;
+  if (origin !== undefined) fields.origine = origin;
+  return fields;
+}
 
-//GET all /////////////////////////////
-router.get("/", async (req, res) => {
-  try {
-    const inventory = await InventorySchema.find();
-    res.send(inventory);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+function validationMessage(err) {
+  if (err.name === "ValidationError") {
+    return Object.values(err.errors)
+      .map((e) => (e.name === "CastError" ? `${e.path} has the wrong type` : e.message))
+      .join("; ");
   }
-});
-//GET one //////////////////////////////
-router.get("/:id", getInventory, (req, res) => {
-  if (req.body.id != null) {
-    res.inventory.name = req.body.name;
-  }
-  res.json(res.inventory);
-});
-// POST one //////////////////////////////////////
-router.post("/", async (req, res) => {
-  const inventory = new InventorySchema({
-    name: req.body.name,
-    wine: req.body.wine,
-    year: req.body.year,
-    origine: req.body.origine,
-  });
-  try {
-    const newInventory = await inventory.save();
-    res.status(200).json(newInventory);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
-});
-//PATCH by id ///////////////////
-router.patch("/:id", getInventory, async (req, res) => {
-  if (req.body.name != null) {
-    res.inventory.name = req.body.name;
-  }
-  if (req.body.wine != null) {
-    res.inventory.wine = req.body.wine;
-  }
-  if (req.body.year != null) {
-    res.inventory.year = req.body.year;
-  }
-  if (req.body.origine != null) {
-    res.inventory.origine = req.body.origine;
-  }
-  try {
-    const updatedInventory = await res.inventory.save();
-    res.json(updatedInventory);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
-});
+  return null;
+}
 
-//DELETE one //////////////////////////////
-router.delete("/:id", getInventory, async (req, res) => {
-  try {
-    await res.inventory.remove();
-    res.send("delete request ");
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+// Loads the item for /:id routes, or answers 400/404 itself.
+async function loadItem(req, res, next) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid id" });
   }
-});
-////////////////////////////////////////////
-async function getInventory(req, res, next) {
-  let inventory;
-  try {
-    inventory = await InventorySchema.findById(req.params.id);
-    if (inventory == null) {
-      return res
-        .status(404)
-        .json({ message: "Nothing found inside inventory" });
-    }
-  } catch (err) {
-    return res.status(500).json({ message: err.message });
+  const item = await Inventory.findById(req.params.id);
+  if (!item) {
+    return res.status(404).json({ message: "Nothing found inside inventory" });
   }
-  res.inventory = inventory;
+  res.locals.item = item;
   next();
 }
+
+// GET all
+router.get("/", async (req, res) => {
+  const items = await Inventory.find().sort({ inventoryDate: -1 });
+  res.json(items);
+});
+
+// GET one
+router.get("/:id", loadItem, (req, res) => {
+  res.json(res.locals.item);
+});
+
+// POST one
+router.post("/", async (req, res) => {
+  try {
+    const item = await Inventory.create(pickFields(req.body));
+    res.status(201).json(item);
+  } catch (err) {
+    const message = validationMessage(err);
+    if (message) return res.status(400).json({ message });
+    throw err;
+  }
+});
+
+// PATCH by id
+router.patch("/:id", loadItem, async (req, res) => {
+  const fields = pickFields(req.body);
+  if (Object.keys(fields).length === 0) {
+    return res.status(400).json({ message: "Nothing to update: send name, wine, year or origin" });
+  }
+  const item = res.locals.item;
+  item.set(fields);
+  try {
+    res.json(await item.save());
+  } catch (err) {
+    const message = validationMessage(err);
+    if (message) return res.status(400).json({ message });
+    throw err;
+  }
+});
+
+// DELETE one
+router.delete("/:id", loadItem, async (req, res) => {
+  await res.locals.item.deleteOne();
+  res.status(204).end();
+});
 
 module.exports = router;
